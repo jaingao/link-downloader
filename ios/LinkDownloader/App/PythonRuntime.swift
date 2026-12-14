@@ -54,6 +54,15 @@ final class PythonRuntime {
         }
     }
 
+    /// 把下载选项下发到解析核心（编码偏好 / 连接数 / 是否显示 HDR）。
+    func applySettings(codecPref: String, connections: Int, showHDR: Bool) {
+        _ = call(op: "apply_settings", params: [
+            "codec_pref": codecPref,
+            "connections": connections,
+            "show_hdr": showHDR,
+        ])
+    }
+
     /// 阻塞调用 dispatch（放到后台线程调用），返回解析后的字典。
     func call(op: String, params: [String: Any]) -> [String: Any] {
         var body = params

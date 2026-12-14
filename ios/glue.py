@@ -62,6 +62,11 @@ def dispatch(payload):
         if op == 'preload':
             seconds = preload()
             return json.dumps({'ok': True, 'seconds': seconds}, ensure_ascii=False)
+        if op == 'apply_settings':
+            set_codec_pref(req.get('codec_pref') or 'compat')
+            set_connections(req.get('connections') or 8)
+            set_show_hdr(bool(req.get('show_hdr', True)))
+            return json.dumps({'ok': True}, ensure_ascii=False)
         if op == 'extract_urls':
             urls = json.loads(extract_urls(req.get('text') or ''))   # extract_urls 返回的是 JSON 字符串
             return json.dumps({'ok': True, 'urls': urls}, ensure_ascii=False)

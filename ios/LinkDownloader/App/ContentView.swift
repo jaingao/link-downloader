@@ -1,13 +1,15 @@
 import SwiftUI
 
-/// 输入框的文本状态。用 ObservableObject 而不是 @State，绕开本机坏掉的 SwiftUI 宏插件。
-final class InputModel: ObservableObject {
+/// 界面状态（输入文本 + 设置页开关）。用 ObservableObject 而不是 @State，绕开本机坏掉的 SwiftUI 宏插件。
+final class UIModel: ObservableObject {
     @Published var text = ""
+    @Published var showSettings = false
 }
 
 struct ContentView: View {
     @StateObject private var manager = DownloadManager()
-    @StateObject private var input = InputModel()
+    @StateObject private var ui = UIModel()
+    @StateObject private var settings = SettingsModel()
 
     var body: some View {
         NavigationView {
@@ -19,10 +21,21 @@ struct ContentView: View {
             }
             .navigationTitle("链接解析下载器")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button(action: { ui.showSettings = true }) {
+                        Image(systemName: "gearshape")
+                    }
+                }
+            }
+            .sheet(isPresented: $ui.showSettings) {
+                SettingsView(settings: settings) { settings.apply() }
+            }
         }
         .onAppear {
             PythonRuntime.shared.initialize()
             PythonRuntime.shared.preload()
+            settings.apply()
         }
     }
 
@@ -34,14 +47,14 @@ struct ContentView: View {
                 .font(.footnote)
                 .foregroundColor(.secondary)
             HStack(alignment: .top, spacing: 8) {
-                TextEditor(text: $input.text)
+                TextEditor(text: $ui.text)
                     .frame(minHeight: 70)
                     .padding(6)
                     .overlay(
                         RoundedRectangle(cornerRadius: 8)
                             .stroke(Color.secondary.opacity(0.4), lineWidth: 1)
                     )
-                Button(action: { manager.parse(text: input.text) }) {
+                Button(action: { manager.parse(text: ui.text) }) {
                     Text("解析")
                         .font(.headline)
                         .padding(.vertical, 10)
@@ -204,7 +217,7 @@ struct ContentView: View {
                 .foregroundColor(.secondary)
             Button("再来一个") {
                 manager.reset()
-                input.text = ""
+                ui.text = ""
             }
             .padding(.top, 8)
         }
