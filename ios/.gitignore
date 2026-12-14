@@ -1,0 +1,7 @@
+# 生成产物（由 setup_python.sh / xcodegen / build.sh 重新生成）
+LinkDownloader/python/
+Frameworks/Python.xcframework
+LinkDownloader.xcodeproj/
+build/
+dist/
+DerivedData/
