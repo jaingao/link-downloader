@@ -12,6 +12,10 @@ final class DownloadManager: ObservableObject {
     private let downloadQueue = DispatchQueue(label: "com.linkdownloader.download", qos: .userInitiated)
     private var workDir: URL?
     private var progressTimer: Timer?
+    // 卡死检测：多久没收到新数据就判为卡死并取消
+    private var lastDoneBytes: Int64 = 0
+    private var lastDoneTime = Date()
+    private let stallTimeout: TimeInterval = 90
 
     deinit {
         progressTimer?.invalidate()
@@ -66,6 +70,8 @@ final class DownloadManager: ObservableObject {
         workDir = dir
         state = .downloading(ProgressInfo())
         errorMessage = nil
+        lastDoneBytes = 0
+        lastDoneTime = Date()
         startProgressTimer()
 
         downloadQueue.async { [weak self] in
@@ -166,8 +172,14 @@ final class DownloadManager: ObservableObject {
         let file = dir.appendingPathComponent("progress.json")
         guard let data = try? Data(contentsOf: file),
               let info = try? JSONDecoder().decode(ProgressInfo.self, from: data) else { return }
-        DispatchQueue.main.async {
-            self.state = .downloading(info)
+        state = .downloading(info)
+
+        // 卡死检测：长时间没有任何新数据 → 写取消标记，让下载尽快结束而不是永远卡着
+        if info.done > lastDoneBytes {
+            lastDoneBytes = info.done
+            lastDoneTime = Date()
+        } else if Date().timeIntervalSince(lastDoneTime) > stallTimeout {
+            cancel()
         }
     }
 

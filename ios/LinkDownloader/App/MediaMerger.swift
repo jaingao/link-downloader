@@ -32,8 +32,15 @@ enum MediaMerger {
                                        of: at, at: .zero)
         }
 
-        guard let exporter = AVAssetExportSession(asset: composition,
-                                                  presetName: AVAssetExportPresetPassthrough) else {
+        // 先试 passthrough（不重编码，快）；失败/超时再退回重编码。
+        if let result = try? export(composition, to: output, preset: AVAssetExportPresetPassthrough, timeout: 300) {
+            return result
+        }
+        return try export(composition, to: output, preset: AVAssetExportPresetHighestQuality, timeout: 3600)
+    }
+
+    private static func export(_ asset: AVAsset, to output: URL, preset: String, timeout: TimeInterval) throws -> URL {
+        guard let exporter = AVAssetExportSession(asset: asset, presetName: preset) else {
             throw NSError(domain: "MediaMerger", code: 1, userInfo: [NSLocalizedDescriptionKey: "无法创建导出会话"])
         }
         exporter.outputURL = output
@@ -44,8 +51,13 @@ enum MediaMerger {
         exporter.exportAsynchronously {
             semaphore.signal()
         }
-        semaphore.wait()
+        let timedOut = semaphore.wait(timeout: .now() + timeout) == .timedOut
 
+        if timedOut {
+            exporter.cancelExport()
+            throw NSError(domain: "MediaMerger", code: 3,
+                          userInfo: [NSLocalizedDescriptionKey: "合并超时"])
+        }
         switch exporter.status {
         case .completed:
             return output
@@ -53,9 +65,11 @@ enum MediaMerger {
             if let err = exporter.error {
                 throw err
             }
-            throw NSError(domain: "MediaMerger", code: 2, userInfo: [NSLocalizedDescriptionKey: "合并失败"])
+            throw NSError(domain: "MediaMerger", code: 2,
+                          userInfo: [NSLocalizedDescriptionKey: "合并失败"])
         default:
-            throw NSError(domain: "MediaMerger", code: 3, userInfo: [NSLocalizedDescriptionKey: "合并超时"])
+            throw NSError(domain: "MediaMerger", code: 3,
+                          userInfo: [NSLocalizedDescriptionKey: "合并超时"])
         }
     }
 }

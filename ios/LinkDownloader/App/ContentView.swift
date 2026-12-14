@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// 界面状态（输入文本 + 设置页开关）。用 ObservableObject 而不是 @State，绕开本机坏掉的 SwiftUI 宏插件。
 final class UIModel: ObservableObject {
@@ -27,6 +28,10 @@ struct ContentView: View {
                         Image(systemName: "gearshape")
                     }
                 }
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("完成") { hideKeyboard() }
+                }
             }
             .sheet(isPresented: $ui.showSettings) {
                 SettingsView(settings: settings) { settings.apply() }
@@ -54,7 +59,10 @@ struct ContentView: View {
                         RoundedRectangle(cornerRadius: 8)
                             .stroke(Color.secondary.opacity(0.4), lineWidth: 1)
                     )
-                Button(action: { manager.parse(text: ui.text) }) {
+                Button(action: {
+                    hideKeyboard()
+                    manager.parse(text: ui.text)
+                }) {
                     Text("解析")
                         .font(.headline)
                         .padding(.vertical, 10)
@@ -239,6 +247,11 @@ struct ContentView: View {
     }
 
     // MARK: - helpers
+
+    private func hideKeyboard() {
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder),
+                                        to: nil, from: nil, for: nil)
+    }
 
     private func fraction(_ info: ProgressInfo) -> Double {
         guard info.total > 0 else { return 0 }

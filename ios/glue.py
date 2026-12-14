@@ -76,7 +76,7 @@ def dispatch(payload):
         if op == 'download':
             cb = _IOSCallback(req.get('progress_file') or '', req.get('cancel_file') or '')
             r = download(req.get('key') or '', int(req.get('index') or 0),
-                         req.get('out_dir') or '', cb)
+                         req.get('out_dir') or '', cb, want_subs=False)   # iOS 暂不处理字幕，跳过下载
             return json.dumps({'ok': True, 'result': json.loads(r)}, ensure_ascii=False)
         return json.dumps({'ok': False, 'error': f'未知操作：{op}'}, ensure_ascii=False)
     except Exception:  # noqa: BLE001 - 任何异常都以 JSON 返回，不让 Swift 端拿到异常对象
