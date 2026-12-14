@@ -2,6 +2,7 @@
 LinkDownloader/python/
 Frameworks/Python.xcframework
 LinkDownloader.xcodeproj/
+LinkDownloader/Info.plist
 build/
 dist/
 DerivedData/

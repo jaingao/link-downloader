@@ -12,7 +12,7 @@ settings:
     SWIFT_STRICT_CONCURRENCY: minimal
     MARKETING_VERSION: "2.8.1"
     CURRENT_PROJECT_VERSION: "1"
-    CODE_SIGN_STYLE: Automatic
+    CODE_SIGN_STYLE: Manual
     ENABLE_BITCODE: NO
 
 targets:
@@ -31,18 +31,31 @@ targets:
         embed: true
     info:
       path: LinkDownloader/Info.plist
+      properties:
+        CFBundleDisplayName: 链接解析下载器
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UIApplicationSupportsIndirectInputEvents: true
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        NSPhotoLibraryAddUsageDescription: 下载的视频和图片会保存到你的相册。
+        NSPhotoLibraryUsageDescription: 下载的视频和图片会保存到你的相册。
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true
+        UIRequiredDeviceCapabilities:
+          - arm64
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.linkdownloader.ios
         PRODUCT_NAME: LinkDownloader
         SWIFT_OBJC_BRIDGING_HEADER: LinkDownloader/C/Bridging-Header.h
-        INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents: YES
         ASSETCATALOG_COMPILER_APPICON_NAME: ""
         TARGETED_DEVICE_FAMILY: "1"
-        DEVELOPMENT_TEAM: ""
-        CODE_SIGN_IDENTITY: ""
-        CODE_SIGNING_ALLOWED: NO
-        CODE_SIGNING_REQUIRED: NO
         FRAMEWORK_SEARCH_PATHS: "$(PROJECT_DIR)/Frameworks"
         LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks"
         OTHER_LDFLAGS: "-lz -lsqlite3"

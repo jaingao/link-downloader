@@ -39,7 +39,12 @@ if [ ! -d "$APP" ]; then
   exit 1
 fi
 
-echo "==> 3/3 打包 IPA"
+echo "==> 3/3 ad-hoc 签名并打包 IPA"
+# 用 ad-hoc 身份签一遍，生成 _CodeSignature，让全能签等签名工具能识别/重签
+if [ -d "$APP/Frameworks/Python.framework" ]; then
+  codesign --force --sign - "$APP/Frameworks/Python.framework" 2>/dev/null || true
+fi
+codesign --force --sign - "$APP"
 mkdir -p "$DIST/Payload"
 cp -R "$APP" "$DIST/Payload/"
 (
